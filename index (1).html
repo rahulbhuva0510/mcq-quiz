@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CA Intermediate Quiz — Case 3: Government Budget Data</title>
+  <style>
+    :root {
+      --bg: #121417;
+      --surface: #1e2228;
+      --surface-2: #262b33;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --primary: #0b57d0;
+      --primary-hover: #0946a8;
+      --border: #2f3540;
+      --gold: #facc15;
+      --success: #22c55e;
+      --case-bg: #2a220b;
+      --case-border: #856404;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+    }
+
+    /* Sticky Header */
+    .quiz-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    }
+
+    .header-title {
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .timer {
+      margin-left: auto;
+      font-size: 13px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    #question-list-btn {
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    #question-list-btn:hover {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    /* Main Container */
+    main {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 16px 14px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    /* Case Study Box */
+    .case-card {
+      background: var(--case-bg);
+      border-color: var(--case-border);
+    }
+
+    .case-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .case-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #fde68a;
+    }
+
+    #toggle-case-btn {
+      flex-shrink: 0;
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid rgba(253, 230, 138, 0.45);
+      background: rgba(0, 0, 0, 0.28);
+      color: #fde68a;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .case-body {
+      font-size: 13px;
+      color: #f3f4f6;
+    }
+
+    .case-body p {
+      margin: 0 0 8px;
+    }
+
+    .case-data {
+      margin: 0;
+      padding-left: 18px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .case-data li {
+      margin-bottom: 3px;
+    }
+
+    /* Question Controls */
+    .q-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .q-badge-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill-tag {
+      font-size: 12px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(217, 119, 6, 0.22);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      font-weight: 600;
+    }
+
+    #edit-ans-btn {
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    #edit-ans-btn:hover {
+      border-color: #4b5563;
+    }
+
+    /* Minimal Icon-Only Star Toggle */
+    #star-btn {
+      background: transparent;
+      border: none;
+      padding: 2px 4px;
+      font-size: 22px;
+      line-height: 1;
+      color: var(--muted);
+      cursor: pointer;
+      box-shadow: none;
+      outline: none;
+    }
+
+    #star-btn[aria-pressed="true"] {
+      color: var(--gold);
+    }
+
+    .q-text {
+      margin: 0 0 12px;
+      font-size: 15px;
+      font-weight: 600;
+      color: #f9fafb;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .option-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .option-row:hover {
+      border-color: #60a5fa;
+    }
+
+    .option-row input[type="radio"] {
+      accent-color: var(--primary);
+      width: 16px;
+      height: 16px;
+      margin: 0;
+      cursor: pointer;
+    }
+
+    .status-note {
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Bottom-Center Non-Fixed Footer (Name Only) */
+    .site-footer {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: fit-content;
+      margin: 28px auto 20px;
+      background: rgba(0, 0, 0, 0.72);
+      border: 1px solid var(--border);
+      padding: 6px 14px;
+      border-radius: 50px;
+      color: #fff;
+      font-size: 11px;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    /* Modal for Question List */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(0, 0, 0, 0.65);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .modal-head h2 {
+      margin: 0;
+      font-size: 16px;
+    }
+
+    #close-modal-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 22px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .q-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+
+    .q-tile {
+      position: relative;
+      padding: 9px 0;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .q-tile.answered {
+      border-color: var(--success);
+      background: rgba(34, 197, 94, 0.16);
+    }
+
+    .q-tile.current {
+      outline: 2px solid #60a5fa;
+    }
+
+    .q-tile .star-mark {
+      position: absolute;
+      top: 2px;
+      right: 5px;
+      font-size: 10px;
+      color: var(--gold);
+    }
+  </style>
+</head>
+<body>
+  <header class="quiz-header">
+    <span class="header-title">Quiz Time Left</span>
+    <span class="timer" id="timer">105:34</span>
+    <button type="button" id="question-list-btn" aria-label="Open Question List">
+      Question List
+    </button>
+  </header>
+
+  <main>
+    <section class="card case-card" aria-label="Case Study">
+      <div class="case-header">
+        <div class="case-title">Case 3: 3: Government Budget Data</div>
+        <button type="button" id="toggle-case-btn" aria-expanded="true">Hide Case</button>
+      </div>
+      <div class="case-body" id="case-body">
+        <p>Using below mentioned data, answer Question No. 83 and 84 (shown here as Q12):</p>
+        <ul class="case-data">
+          <li>Revenue receipts: ₹ 25,000 Cr.</li>
+          <li>Expenses on revenue account: ₹ 30,000 Cr.</li>
+          <li>Expenses on capital account: ₹ 30,000 Cr.</li>
+          <li>Estimated total expenditure: ₹ 60,000 Cr.</li>
+          <li>Estimated total revenue: ₹ 54,000 Cr.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="card" aria-label="Question 12">
+      <div class="q-meta">
+        <div class="q-badge-group">
+          <span class="pill-tag">Case 3: 3: Government Budget Data</span>
+          <button type="button" id="edit-ans-btn">Edit Ans</button>
+        </div>
+        <button
+          type="button"
+          id="star-btn"
+          aria-label="Toggle star"
+          aria-pressed="false"
+          title="Toggle star"
+        >
+          ☆
+        </button>
+      </div>
+
+      <p class="q-text">Q12. Calculate the revenue deficit:</p>
+
+      <div class="options" id="options-group">
+        <label class="option-row">
+          <input type="radio" name="q12" value="A" />
+          <span>A) ₹ 5,000 crores</span>
+        </label>
+        <label class="option-row">
+          <input type="radio" name="q12" value="B" />
+          <span>B) ₹ 12,000 crores</span>
+        </label>
+        <label class="option-row">
+          <input type="radio" name="q12" value="C" />
+          <span>C) ₹ 2,000 crores</span>
+        </label>
+        <label class="option-row">
+          <input type="radio" name="q12" value="D" />
+          <span>D) ₹ 8,000 crores</span>
+        </label>
+      </div>
+
+      <div class="status-note" id="status-note">No answer selected yet.</div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    Created by Rahul Bhuva | CA Aspirant
+  </footer>
+
+  <!-- Question List Modal -->
+  <div class="modal-backdrop" id="question-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="modal-title">Question List</h2>
+        <button type="button" id="close-modal-btn" aria-label="Close Question List">&times;</button>
+      </div>
+      <div class="legend">
+        <span><i class="dot" style="background:#22c55e;"></i> Answered</span>
+        <span><i class="dot" style="background:#262b33;border:1px solid #4b5563;"></i> Not Visited</span>
+        <span><span style="color:#facc15;">★</span> Starred</span>
+      </div>
+      <div class="q-grid" id="q-grid"></div>
+    </div>
+  </div>
+
+  <script>
+    // Countdown timer
+    let remainingSeconds = 105 * 60 + 34;
+    const timerEl = document.getElementById("timer");
+    setInterval(() => {
+      if (remainingSeconds <= 0) return;
+      remainingSeconds -= 1;
+      const mins = String(Math.floor(remainingSeconds / 60)).padStart(2, "0");
+      const secs = String(remainingSeconds % 60).padStart(2, "0");
+      timerEl.textContent = `${mins}:${secs}`;
+    }, 1000);
+
+    // Case toggle
+    const toggleCaseBtn = document.getElementById("toggle-case-btn");
+    const caseBody = document.getElementById("case-body");
+    toggleCaseBtn.addEventListener("click", () => {
+      const expanded = toggleCaseBtn.getAttribute("aria-expanded") === "true";
+      toggleCaseBtn.setAttribute("aria-expanded", String(!expanded));
+      caseBody.style.display = expanded ? "none" : "block";
+      toggleCaseBtn.textContent = expanded ? "Show Case" : "Hide Case";
+    });
+
+    // Quiz state (Questions 1-20; Q12 active)
+    const state = {
+      currentQ: 12,
+      answered: { 5: "B", 9: "A" },
+      starred: { 5: true, 9: true, 12: false }
+    };
+
+    const starBtn = document.getElementById("star-btn");
+    const statusNote = document.getElementById("status-note");
+    const radios = Array.from(document.querySelectorAll('input[name="q12"]'));
+    const editAnsBtn = document.getElementById("edit-ans-btn");
+
+    function syncStarUI() {
+      const isStarred = Boolean(state.starred[state.currentQ]);
+      starBtn.setAttribute("aria-pressed", String(isStarred));
+      starBtn.textContent = isStarred ? "★" : "☆";
+    }
+
+    function syncAnswerUI() {
+      const selected = state.answered[state.currentQ] || null;
+      radios.forEach((r) => {
+        r.checked = r.value === selected;
+      });
+      statusNote.textContent = selected
+        ? `Selected Option ${selected} for Q${state.currentQ}.`
+        : `No answer selected yet for Q${state.currentQ}.`;
+    }
+
+    starBtn.addEventListener("click", () => {
+      state.starred[state.currentQ] = !state.starred[state.currentQ];
+      syncStarUI();
+      renderGrid();
+    });
+
+    radios.forEach((radio) => {
+      radio.addEventListener("change", () => {
+        state.answered[state.currentQ] = radio.value;
+        syncAnswerUI();
+        renderGrid();
+      });
+    });
+
+    editAnsBtn.addEventListener("click", () => {
+      delete state.answered[state.currentQ];
+      syncAnswerUI();
+      renderGrid();
+    });
+
+    // Question List Modal
+    const modal = document.getElementById("question-modal");
+    const openModalBtn = document.getElementById("question-list-btn");
+    const closeModalBtn = document.getElementById("close-modal-btn");
+    const qGrid = document.getElementById("q-grid");
+
+    function renderGrid() {
+      qGrid.innerHTML = "";
+      for (let i = 1; i <= 20; i += 1) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "q-tile";
+        if (state.answered[i]) btn.classList.add("answered");
+        if (i === state.currentQ) btn.classList.add("current");
+        btn.textContent = `Q${i}`;
+
+        if (state.starred[i]) {
+          const starSpan = document.createElement("span");
+          starSpan.className = "star-mark";
+          starSpan.textContent = "★";
+          btn.appendChild(starSpan);
+        }
+
+        btn.addEventListener("click", () => {
+          state.currentQ = i;
+          syncStarUI();
+          syncAnswerUI();
+          renderGrid();
+          modal.classList.remove("open");
+        });
+        qGrid.appendChild(btn);
+      }
+    }
+
+    openModalBtn.addEventListener("click", () => {
+      renderGrid();
+      modal.classList.add("open");
+    });
+
+    closeModalBtn.addEventListener("click", () => {
+      modal.classList.remove("open");
+    });
+
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) modal.classList.remove("open");
+    });
+
+    syncStarUI();
+    syncAnswerUI();
+    renderGrid();
+  </script>
+</body>
+</html>
