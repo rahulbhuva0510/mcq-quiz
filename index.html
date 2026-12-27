@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -19,7 +20,7 @@
       min-height: 100vh;
     }
 
-    /* Square framed blue Home icon button (40x40, 21px SVG) */
+    /* Square framed blue Home / Icon button (40x40, 21px SVG) */
     .btn-home-frame {
       width: 40px;
       height: 40px;
@@ -141,7 +142,7 @@
     <section id="view-setup" class="bg-white border border-gray-200 rounded-2xl p-5 shadow-sm">
       <!-- Branding Header -->
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-4">
-        <div class="flex flex-col gap-1.5">
+        <div class="flex flex-col gap-1.5 flex-1">
           <!-- Round Logo + Creator Credit -->
           <div class="flex items-center gap-3">
             <img
@@ -154,8 +155,24 @@
               Create By Rahul Bhuva | CA Aspirant
             </span>
           </div>
-          <!-- Main Title -->
-          <h1 class="text-2xl font-extrabold text-gray-900 tracking-tight m-0">MCQ Test Creator</h1>
+          <!-- Main Title + Opposite Import Icon -->
+          <div class="flex items-center justify-between gap-3">
+            <h1 class="text-2xl font-extrabold text-gray-900 tracking-tight m-0">MCQ Test Creator</h1>
+            <button
+              type="button"
+              id="import-quiz-btn"
+              class="btn-home-frame"
+              aria-label="Import shared quiz"
+              title="Import Quiz"
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+            </button>
+            <input type="file" id="import-quiz-file" accept=".html,.htm,.json" class="hidden">
+          </div>
         </div>
 
         <!-- Side-by-side History & Saved Test Buttons -->
@@ -170,6 +187,21 @@
       </div>
 
       <p class="text-sm font-medium text-gray-500 mb-3">Paste Questions Below</p>
+
+      <!-- Home-screen Edit Shortcut Banner (shown only when editing a History/Saved Test) -->
+      <div id="editing-banner" class="hidden mb-3.5 p-3 rounded-xl bg-amber-50 border border-amber-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+        <div class="text-xs sm:text-sm font-bold text-amber-900 truncate">
+          Editing: <span id="editing-banner-title"></span>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" id="save-edit-changes-btn" class="px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition">
+            Save Changes
+          </button>
+          <button type="button" id="cancel-edit-changes-btn" class="px-3.5 py-1.5 rounded-lg bg-white hover:bg-gray-50 text-gray-700 border border-gray-300 text-xs font-semibold transition">
+            Cancel
+          </button>
+        </div>
+      </div>
 
       <!-- Resume Banner (shown only if a paused quiz exists) -->
       <div id="resume-banner" class="hidden mb-4 p-3.5 rounded-xl bg-blue-50 border border-blue-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
@@ -192,7 +224,28 @@
         id="manual-text"
         class="w-full h-56 p-3.5 rounded-xl border border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none text-sm text-gray-800 resize-y mb-3.5"
         placeholder="Paste MCQs here (e.g., 1. Question? A) ... B) ... C) ... D) ... Answer: B or Ans: B, Explanation: ...)"
-      ></textarea>
+      >Q1. Under Section 2(h) of the Indian Contract Act, 1872, a contract is an agreement which is:
+A) Made in writing only
+B) Enforceable by law
+C) Between two companies
+D) Registered with a notary
+Answer: B
+Explanation: Section 2(h) defines a contract as an agreement enforceable by law.
+
+Q2. Which of the following is NOT an essential element of a valid contract?
+A) Free consent
+B) Lawful consideration
+C) Registration in all cases
+D) Competence of parties
+Ans: C
+Explanation: Oral contracts are generally valid unless a statute expressly requires writing or registration.
+
+1. An agreement without consideration is generally:
+A) Valid
+B) Void
+C) Voidable
+D) Illegal
+Correct: B</textarea>
 
       <!-- Main Action Row -->
       <div class="grid grid-cols-2 gap-3">
@@ -337,11 +390,11 @@ Reason: [Optional explanation]</pre>
 
         <!-- EXACT Centered Header Stack: 1) Session 2) Test Results 3) Score -->
         <div id="result-session-name" class="text-sm font-semibold text-gray-500 mt-1 mb-1 px-12">Session: Practice</div>
-        <h2 class="text-2xl font-extrabold text-gray-900 m-0 mb-1.5">Test Results</h2>
+        <h2 id="result-heading" class="text-2xl font-extrabold text-gray-900 m-0 mb-1.5">Test Results</h2>
         <div id="score-display" class="text-2xl sm:text-3xl font-extrabold text-blue-700 mb-4">0 / 0 (0%)</div>
 
         <!-- Single Horizontal Row Stats (NO Negative badge) -->
-        <div class="flex flex-row items-center justify-center gap-1.5 sm:gap-2.5 flex-nowrap overflow-x-auto p-1.5">
+        <div id="result-stats-row" class="flex flex-row items-center justify-center gap-1.5 sm:gap-2.5 flex-nowrap overflow-x-auto p-1.5">
           <button type="button" data-review-filter="correct" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold whitespace-nowrap cursor-pointer transition">
             Correct: <span id="stat-correct">0</span>
           </button>
@@ -454,12 +507,31 @@ Reason: [Optional explanation]</pre>
     </div>
   </div>
 
+  <!-- Import Quiz Choice Modal -->
+  <div id="import-choice-modal" class="modal-overlay">
+    <div class="bg-white rounded-2xl border border-gray-200 shadow-2xl w-full max-w-sm p-5">
+      <h2 class="text-lg font-extrabold text-gray-900 mb-1">Import Quiz</h2>
+      <p id="import-choice-summary" class="text-sm text-gray-600 mb-5"></p>
+      <div class="grid grid-cols-2 gap-3 mb-2.5">
+        <button type="button" id="import-start-btn" class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm transition">
+          Start Quiz
+        </button>
+        <button type="button" id="import-save-btn" class="py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm transition">
+          Save
+        </button>
+      </div>
+      <button type="button" id="import-cancel-btn" class="w-full py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold text-xs transition">
+        Cancel
+      </button>
+    </div>
+  </div>
+
   <!-- Question Progress Jump Modal -->
   <div id="progress-modal" class="modal-overlay">
     <div class="bg-white rounded-2xl border border-gray-200 shadow-2xl w-full max-w-md p-5">
       <h2 class="text-lg font-extrabold text-gray-900 mb-1">Question Progress</h2>
       <p id="progress-modal-summary" class="text-xs text-gray-500 mb-3">0 of 0 answered</p>
-      <div id="progress-grid" class="flex flex-wrap gap-2.5 p-2 max-h-60 overflow-y-auto mb-4"></div>
+      <div id="progress-grid" class="flex flex-wrap gap-2 max-h-60 overflow-y-auto mb-4"></div>
       <button type="button" id="close-progress-modal-btn" class="w-full py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold text-sm transition">
         Close
       </button>
@@ -494,6 +566,8 @@ Reason: [Optional explanation]</pre>
       let state = {
         questions: [],
         pendingQuestions: [],
+        pendingImport: null,
+        editingRecord: null,
         answers: {},
         currentIndex: 0,
         sessionId: null,
@@ -523,6 +597,12 @@ Reason: [Optional explanation]</pre>
           .replace(/</g, '\\u003c')
           .replace(/>/g, '\\u003e')
           .replace(/&/g, '\\u0026');
+      }
+
+      function questionsToText(questions) {
+        return (questions || []).map((q, i) =>
+          `Q${i + 1}. ${q.question}\nA) ${q.options.A}\nB) ${q.options.B}\nC) ${q.options.C}\nD) ${q.options.D}\nAnswer: ${q.answer}${q.reason ? '\nExplanation: ' + q.reason : ''}`
+        ).join('\n\n');
       }
 
       let toastTimer = null;
@@ -603,6 +683,26 @@ Reason: [Optional explanation]</pre>
       }
 
       /* -----------------------------
+         HOME EDITING SHORTCUT BANNER
+      ----------------------------- */
+      function syncEditingBanner() {
+        const banner = document.getElementById('editing-banner');
+        const titleEl = document.getElementById('editing-banner-title');
+        if (!banner || !titleEl) return;
+        if (state.editingRecord) {
+          titleEl.textContent = state.editingRecord.name || 'Practice';
+          banner.classList.remove('hidden');
+        } else {
+          banner.classList.add('hidden');
+        }
+      }
+
+      function clearEditingState() {
+        state.editingRecord = null;
+        syncEditingBanner();
+      }
+
+      /* -----------------------------
          VIEW ROUTING
       ----------------------------- */
       function showView(viewName) {
@@ -625,7 +725,10 @@ Reason: [Optional explanation]</pre>
         }
 
         if (viewName !== 'view-quiz') stopTimer();
-        if (viewName === 'view-setup') checkResumeBanner();
+        if (viewName === 'view-setup') {
+          checkResumeBanner();
+          syncEditingBanner();
+        }
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
 
@@ -854,6 +957,7 @@ Reason: [Optional explanation]</pre>
 
       /* -----------------------------
          QUIZ RENDERING & FLOW
+         (No-timer practice mode: show feedback & reason immediately)
       ----------------------------- */
       function renderCurrentQuestion() {
         const card = document.getElementById('quiz-question-card');
@@ -862,38 +966,78 @@ Reason: [Optional explanation]</pre>
         const idx = state.currentIndex;
         const q = state.questions[idx];
         const total = state.questions.length;
+        const chosen = state.answers[idx] || null;
+        const isPracticeInstant = !state.timerEnabled;
 
         let optionsHTML = '';
         ['A', 'B', 'C', 'D'].forEach((k) => {
-          const checked = state.answers[idx] === k;
+          const isChecked = chosen === k;
+          let stateCls = 'border-gray-200 hover:bg-gray-50';
+          let badgeHTML = '';
+
+          if (chosen && isPracticeInstant) {
+            if (k === q.answer) {
+              stateCls = 'opt-correct';
+              badgeHTML = '<span class="ml-2 text-xs font-bold">(Correct)</span>';
+            } else if (isChecked && k !== q.answer) {
+              stateCls = 'opt-wrong';
+              badgeHTML = '<span class="ml-2 text-xs font-bold">(Your Answer)</span>';
+            } else {
+              stateCls = 'border-gray-200 bg-white text-gray-500';
+            }
+          } else if (isChecked) {
+            stateCls = 'opt-selected';
+          }
+
           optionsHTML += `
-            <label class="flex items-start gap-3 p-3.5 rounded-xl border cursor-pointer transition mb-2.5 last:mb-0 ${checked ? 'opt-selected' : 'border-gray-200 hover:bg-gray-50'}" data-opt-key="${k}">
-              <input type="radio" name="current-q" value="${k}" ${checked ? 'checked' : ''} class="mt-1 accent-blue-600 scale-110 shrink-0">
-              <span class="text-sm sm:text-base text-gray-800"><strong>${k})</strong> ${escapeHTML(q.options[k])}</span>
+            <label class="flex items-start gap-3 p-3.5 rounded-xl border cursor-pointer transition mb-2.5 last:mb-0 ${stateCls}" data-opt-key="${k}">
+              <input type="radio" name="current-q" value="${k}" ${isChecked ? 'checked' : ''} class="mt-1 accent-blue-600 scale-110 shrink-0">
+              <span class="text-sm sm:text-base"><strong>${k})</strong> ${escapeHTML(q.options[k])}${badgeHTML}</span>
             </label>
           `;
         });
+
+        let instantReasonHTML = '';
+        if (chosen && isPracticeInstant) {
+          const correctNote = chosen === q.answer
+            ? '<div class="text-xs font-bold text-emerald-700 mb-1">Correct!</div>'
+            : `<div class="text-xs font-bold text-red-700 mb-1">Wrong. Correct answer: ${escapeHTML(q.answer)}</div>`;
+          const explanationBody = q.reason
+            ? `<div class="text-xs sm:text-sm text-sky-900 whitespace-pre-wrap"><strong class="text-sky-800">Explanation:</strong> ${escapeHTML(q.reason)}</div>`
+            : '';
+          instantReasonHTML = `
+            <div class="mt-4 p-3 rounded-xl bg-sky-50 border border-sky-200 border-l-4 border-l-sky-500">
+              ${correctNote}
+              ${explanationBody}
+            </div>
+          `;
+        }
 
         card.innerHTML = `
           <div class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2">${idx + 1} / ${total}</div>
           <div class="text-base sm:text-lg font-semibold text-gray-900 mb-4 whitespace-pre-wrap">${escapeHTML(q.question)}</div>
           <div>${optionsHTML}</div>
+          ${instantReasonHTML}
         `;
 
         card.querySelectorAll('input[name="current-q"]').forEach((radio) => {
           radio.addEventListener('change', (e) => {
             state.answers[idx] = e.target.value;
-            card.querySelectorAll('[data-opt-key]').forEach((lbl) => {
-              lbl.classList.remove('opt-selected');
-              lbl.classList.add('border-gray-200');
-            });
-            const activeLbl = card.querySelector(`[data-opt-key="${e.target.value}"]`);
-            if (activeLbl) {
-              activeLbl.classList.add('opt-selected');
-              activeLbl.classList.remove('border-gray-200');
-            }
             updateProgressFab();
             persistPausedState();
+            if (isPracticeInstant) {
+              renderCurrentQuestion();
+            } else {
+              card.querySelectorAll('[data-opt-key]').forEach((lbl) => {
+                lbl.classList.remove('opt-selected');
+                lbl.classList.add('border-gray-200');
+              });
+              const activeLbl = card.querySelector(`[data-opt-key="${e.target.value}"]`);
+              if (activeLbl) {
+                activeLbl.classList.add('opt-selected');
+                activeLbl.classList.remove('border-gray-200');
+              }
+            }
           });
         });
 
@@ -934,7 +1078,10 @@ Reason: [Optional explanation]</pre>
           name: state.sessionName,
           questions: state.questions,
           updatedAt: Date.now(),
-          lastScore: existingIdx >= 0 ? history[existingIdx].lastScore : null
+          lastScore: existingIdx >= 0 ? history[existingIdx].lastScore : null,
+          lastAnswers: existingIdx >= 0 ? history[existingIdx].lastAnswers : null,
+          lastTimerEnabled: state.timerEnabled,
+          lastElapsed: existingIdx >= 0 ? history[existingIdx].lastElapsed : null
         };
         if (existingIdx >= 0) history.splice(existingIdx, 1);
         history.unshift(record);
@@ -948,25 +1095,30 @@ Reason: [Optional explanation]</pre>
         persistPausedState();
       }
 
-      function submitQuiz() {
-        if (state.finished || !state.questions.length) return;
-        state.finished = true;
-        stopTimer();
-        clearPausedState();
-
-        let correct = 0;
-        let wrong = 0;
-        let skipped = 0;
+      /* -----------------------------
+         RESULTS & VIEW RENDERER
+      ----------------------------- */
+      function renderResultsScreen(config) {
+        const {
+          questions,
+          answers,
+          sessionName,
+          finalScore,
+          total,
+          percent,
+          correct,
+          wrong,
+          skipped,
+          elapsed,
+          showReasons,
+          isPreviewOnly
+        } = config;
 
         const reviewContainer = document.getElementById('review-questions-container');
         reviewContainer.innerHTML = '';
 
-        state.questions.forEach((q, idx) => {
-          const chosen = state.answers[idx] || null;
-          if (!chosen) skipped++;
-          else if (chosen === q.answer) correct++;
-          else wrong++;
-
+        questions.forEach((q, idx) => {
+          const chosen = answers && answers[idx] ? answers[idx] : null;
           const card = document.createElement('div');
           card.className = 'bg-white border border-gray-200 rounded-2xl p-4 sm:p-5 shadow-sm';
 
@@ -974,28 +1126,37 @@ Reason: [Optional explanation]</pre>
           ['A', 'B', 'C', 'D'].forEach((k) => {
             let cls = 'border-gray-200 bg-white text-gray-700';
             if (k === q.answer) cls = 'opt-correct';
-            else if (chosen === k && chosen !== q.answer) cls = 'opt-wrong';
+            else if (!isPreviewOnly && chosen === k && chosen !== q.answer) cls = 'opt-wrong';
             optionsHTML += `
               <div class="p-2.5 rounded-xl border text-sm mb-2 last:mb-0 ${cls}">
                 <strong>${k})</strong> ${escapeHTML(q.options[k])}
                 ${k === q.answer ? '<span class="ml-2 text-xs font-bold">(Correct)</span>' : ''}
-                ${chosen === k && chosen !== q.answer ? '<span class="ml-2 text-xs font-bold">(Your Answer)</span>' : ''}
+                ${!isPreviewOnly && chosen === k && chosen !== q.answer ? '<span class="ml-2 text-xs font-bold">(Your Answer)</span>' : ''}
               </div>
             `;
           });
 
-          const reasonHTML = q.reason
+          const reasonHTML = (showReasons && q.reason)
             ? `<div class="mt-3 p-3 rounded-xl bg-sky-50 border border-sky-200 border-l-4 border-l-sky-500 text-xs sm:text-sm text-sky-900 whitespace-pre-wrap"><strong class="block text-sky-800 mb-0.5">Explanation:</strong>${escapeHTML(q.reason)}</div>`
             : '';
 
-          const statusTag = !chosen
-            ? '<span class="px-2 py-0.5 rounded bg-gray-100 text-gray-600 text-xs font-bold">Skipped</span>'
-            : chosen === q.answer
-              ? '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 text-xs font-bold">Correct</span>'
-              : '<span class="px-2 py-0.5 rounded bg-red-100 text-red-700 text-xs font-bold">Wrong</span>';
+          let statusTag = '';
+          let statusKey = 'skipped';
+          if (isPreviewOnly) {
+            statusTag = '<span class="px-2 py-0.5 rounded bg-blue-50 text-blue-800 text-xs font-bold">Not submitted</span>';
+            statusKey = 'skipped';
+          } else if (!chosen) {
+            statusTag = '<span class="px-2 py-0.5 rounded bg-gray-100 text-gray-600 text-xs font-bold">Skipped</span>';
+            statusKey = 'skipped';
+          } else if (chosen === q.answer) {
+            statusTag = '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 text-xs font-bold">Correct</span>';
+            statusKey = 'correct';
+          } else {
+            statusTag = '<span class="px-2 py-0.5 rounded bg-red-100 text-red-700 text-xs font-bold">Wrong</span>';
+            statusKey = 'wrong';
+          }
 
-          card.dataset.reviewStatus = !chosen ? 'skipped' : (chosen === q.answer ? 'correct' : 'wrong');
-
+          card.dataset.reviewStatus = statusKey;
           card.innerHTML = `
             <div class="flex items-center justify-between gap-2 mb-2">
               <span class="text-xs font-semibold text-gray-400">Question ${idx + 1}</span>
@@ -1008,38 +1169,139 @@ Reason: [Optional explanation]</pre>
           reviewContainer.appendChild(card);
         });
 
+        document.getElementById('result-session-name').textContent = `Session: ${sessionName || 'Practice'}`;
+        const headingEl = document.getElementById('result-heading');
+        const scoreEl = document.getElementById('score-display');
+        const statsRow = document.getElementById('result-stats-row');
+        const timeEl = document.getElementById('time-taken-display');
+
+        if (isPreviewOnly) {
+          headingEl.textContent = 'Quiz Questions';
+          scoreEl.textContent = `${total} Questions · Not submitted`;
+          statsRow.classList.add('hidden');
+          timeEl.textContent = '';
+        } else {
+          headingEl.textContent = 'Test Results';
+          scoreEl.textContent = `${finalScore} / ${total} (${percent}%)`;
+          statsRow.classList.remove('hidden');
+          document.getElementById('stat-correct').textContent = correct;
+          document.getElementById('stat-wrong').textContent = wrong;
+          document.getElementById('stat-skipped').textContent = skipped;
+          timeEl.textContent = typeof elapsed === 'number' ? `Time taken: ${formatTime(elapsed)}` : '';
+        }
+
+        applyReviewFilter('all');
+        syncResultActionButton();
+        showView('result-box');
+      }
+
+      function submitQuiz() {
+        if (state.finished || !state.questions.length) return;
+        state.finished = true;
+        stopTimer();
+        clearPausedState();
+
+        let correct = 0;
+        let wrong = 0;
+        let skipped = 0;
+
+        state.questions.forEach((q, idx) => {
+          const chosen = state.answers[idx] || null;
+          if (!chosen) skipped++;
+          else if (chosen === q.answer) correct++;
+          else wrong++;
+        });
+
         const total = state.questions.length;
         const penalty = state.negativeMarking ? Number((wrong * 0.25).toFixed(2)) : 0;
         const finalScore = Number((correct - penalty).toFixed(2));
         const percent = Math.round((Math.max(0, finalScore) / total) * 100);
         const elapsed = Math.max(0, Math.round((Date.now() - state.startedAt) / 1000));
 
-        // Update History record with latest score
+        // Update History record with latest score and answers
         const history = readStore(HISTORY_KEY);
         const hItem = history.find((x) => x.id === state.sessionId);
         if (hItem) {
           hItem.lastScore = { score: finalScore, total, percent };
+          hItem.lastAnswers = { ...state.answers };
+          hItem.lastTimerEnabled = state.timerEnabled;
+          hItem.lastElapsed = elapsed;
           hItem.updatedAt = Date.now();
           writeStore(HISTORY_KEY, history);
         }
 
-        document.getElementById('result-session-name').textContent = `Session: ${state.sessionName || 'Practice'}`;
-        document.getElementById('score-display').textContent = `${finalScore} / ${total} (${percent}%)`;
-        document.getElementById('stat-correct').textContent = correct;
-        document.getElementById('stat-wrong').textContent = wrong;
-        document.getElementById('stat-skipped').textContent = skipped;
-        document.getElementById('time-taken-display').textContent = `Time taken: ${formatTime(elapsed)}`;
-        applyReviewFilter('all');
+        // Timer OFF practice mode: reasons already shown live, omit from end review.
+        // Timer ON mode: keep reasons in end review.
+        renderResultsScreen({
+          questions: state.questions,
+          answers: state.answers,
+          sessionName: state.sessionName,
+          finalScore,
+          total,
+          percent,
+          correct,
+          wrong,
+          skipped,
+          elapsed,
+          showReasons: state.timerEnabled,
+          isPreviewOnly: false
+        });
+      }
 
-        syncResultActionButton();
-        showView('result-box');
+      function openCardView(item) {
+        const qs = Array.isArray(item.questions) ? item.questions : [];
+        if (!qs.length) return showToast('No questions found in this item.', 'error');
+
+        state.questions = qs.slice();
+        state.sessionName = item.name || 'Practice';
+        state.sessionId = item.id || null;
+
+        if (item.lastScore && item.lastAnswers) {
+          let correct = 0;
+          let wrong = 0;
+          let skipped = 0;
+          qs.forEach((q, idx) => {
+            const chosen = item.lastAnswers[idx] || null;
+            if (!chosen) skipped++;
+            else if (chosen === q.answer) correct++;
+            else wrong++;
+          });
+          renderResultsScreen({
+            questions: qs,
+            answers: item.lastAnswers,
+            sessionName: item.name || 'Practice',
+            finalScore: item.lastScore.score,
+            total: item.lastScore.total,
+            percent: item.lastScore.percent,
+            correct,
+            wrong,
+            skipped,
+            elapsed: item.lastElapsed,
+            showReasons: Boolean(item.lastTimerEnabled),
+            isPreviewOnly: false
+          });
+        } else {
+          renderResultsScreen({
+            questions: qs,
+            answers: {},
+            sessionName: item.name || 'Practice',
+            finalScore: 0,
+            total: qs.length,
+            percent: 0,
+            correct: 0,
+            wrong: 0,
+            skipped: qs.length,
+            elapsed: null,
+            showReasons: true,
+            isPreviewOnly: true
+          });
+        }
       }
 
       let activeReviewFilter = 'all';
       function applyReviewFilter(filter) {
         const container = document.getElementById('review-questions-container');
         if (!container) return;
-        // Clicking the already-active filter resets back to showing all questions
         activeReviewFilter = (activeReviewFilter === filter && filter !== 'all') ? 'all' : filter;
 
         container.querySelectorAll('[data-review-status]').forEach((card) => {
@@ -1140,10 +1402,11 @@ Reason: [Optional explanation]</pre>
 
       /* -----------------------------
          HISTORY & SAVED TEST RENDERERS
+         (Collapsed by default; top-right Edit icon; dark blue View status opposite title)
       ----------------------------- */
       function buildCardElement(item, isSavedBank) {
         const card = document.createElement('div');
-        card.className = 'p-4 rounded-xl border border-gray-200 bg-gray-50 flex flex-col gap-2.5';
+        card.className = 'relative p-4 rounded-xl border border-gray-200 bg-gray-50 flex flex-col gap-2 cursor-pointer hover:border-blue-300 transition select-none';
 
         const qCount = Array.isArray(item.questions) ? item.questions.length : 0;
         const paused = getPausedSession();
@@ -1153,27 +1416,38 @@ Reason: [Optional explanation]</pre>
           (paused.sessionId === item.id || (!item.lastScore && paused.sessionName === item.name))
         );
 
-        const scoreBadge = item.lastScore
+        const isSubmitted = Boolean(item.lastScore);
+        const viewLabel = 'View';
+
+        const scoreBadge = isSubmitted
           ? `<span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-700 text-xs font-bold">Score: ${item.lastScore.score}/${item.lastScore.total} (${item.lastScore.percent}%)</span>`
           : isPausedMatch
-            ? '<span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 text-xs font-semibold">Paused (Not submitted)</span>'
+            ? '<span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 text-xs font-semibold">Paused</span>'
             : `<span class="px-2 py-0.5 rounded-md bg-gray-200 text-gray-700 text-xs font-semibold">${isSavedBank ? 'Saved Bank' : 'Not submitted'}</span>`;
 
-        const primaryLabel = isPausedMatch ? 'Resume' : (item.lastScore ? 'Retake' : 'Start');
+        const primaryLabel = isPausedMatch ? 'Resume' : (isSubmitted ? 'Retake' : 'Start');
 
         card.innerHTML = `
-          <div class="font-bold text-gray-900 text-sm sm:text-base">${escapeHTML(item.name || 'Practice')}</div>
+          <button type="button" data-action="edit" class="absolute top-2 right-2 w-6 h-6 rounded-md bg-white hover:bg-blue-50 text-blue-700 border border-blue-200 inline-flex items-center justify-center shrink-0 transition" aria-label="Edit test text" title="Edit">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 20h9"></path>
+              <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+            </svg>
+          </button>
+          <div class="flex items-start justify-between gap-2 pr-7">
+            <div class="font-bold text-gray-900 text-sm sm:text-base leading-snug break-words flex-1">${escapeHTML(item.name || 'Practice')}</div>
+            <button type="button" data-action="view" class="text-xs font-bold text-blue-900 hover:underline whitespace-nowrap bg-transparent border-0 p-0 cursor-pointer shrink-0 mt-0.5">
+              ${viewLabel}
+            </button>
+          </div>
           <div class="flex flex-wrap items-center gap-2 text-xs text-gray-500">
             <span class="px-2 py-0.5 rounded-md bg-blue-100 text-blue-700 font-bold">${qCount} Qs</span>
             ${scoreBadge}
             ${item.updatedAt ? `<span>${escapeHTML(formatDate(item.updatedAt))}</span>` : ''}
           </div>
-          <div class="flex flex-wrap items-center gap-2 pt-1">
+          <div data-card-actions class="hidden flex flex-wrap items-center gap-2 pt-2 border-t border-gray-200 mt-1">
             <button type="button" data-action="start" class="px-3 py-1.5 rounded-lg ${isPausedMatch ? 'bg-blue-600 hover:bg-blue-700' : 'bg-emerald-600 hover:bg-emerald-700'} text-white text-xs font-semibold transition">
               ${primaryLabel}
-            </button>
-            <button type="button" data-action="load" class="px-3 py-1.5 rounded-lg bg-white hover:bg-gray-100 text-gray-700 border border-gray-300 text-xs font-semibold transition">
-              Load Text
             </button>
             <button type="button" data-action="share" class="px-3 py-1.5 rounded-lg bg-white hover:bg-blue-50 text-blue-700 border border-blue-200 text-xs font-semibold transition">
               Share
@@ -1184,7 +1458,31 @@ Reason: [Optional explanation]</pre>
           </div>
         `;
 
-        card.querySelector('[data-action="start"]').addEventListener('click', () => {
+        // Toggle expand/collapse on card tap
+        const actionsEl = card.querySelector('[data-card-actions]');
+        card.addEventListener('click', () => {
+          actionsEl.classList.toggle('hidden');
+        });
+
+        card.querySelector('[data-action="view"]').addEventListener('click', (e) => {
+          e.stopPropagation();
+          openCardView(item);
+        });
+
+        card.querySelector('[data-action="edit"]').addEventListener('click', (e) => {
+          e.stopPropagation();
+          state.editingRecord = {
+            id: item.id,
+            isSavedBank,
+            name: item.name || 'Practice'
+          };
+          document.getElementById('manual-text').value = questionsToText(item.questions);
+          showView('view-setup');
+          showToast(`Editing "${item.name || 'Practice'}".`, 'info');
+        });
+
+        card.querySelector('[data-action="start"]').addEventListener('click', (e) => {
+          e.stopPropagation();
           if (isPausedMatch) {
             return resumeSession();
           }
@@ -1194,20 +1492,13 @@ Reason: [Optional explanation]</pre>
           document.getElementById('create-quiz-modal').classList.add('active');
         });
 
-        card.querySelector('[data-action="load"]').addEventListener('click', () => {
-          const text = (item.questions || []).map((q, i) =>
-            `Q${i + 1}. ${q.question}\nA) ${q.options.A}\nB) ${q.options.B}\nC) ${q.options.C}\nD) ${q.options.D}\nAnswer: ${q.answer}${q.reason ? '\nExplanation: ' + q.reason : ''}`
-          ).join('\n\n');
-          document.getElementById('manual-text').value = text;
-          showView('view-setup');
-          showToast(`Loaded "${item.name || 'Practice'}" into editor.`, 'info');
-        });
-
-        card.querySelector('[data-action="share"]').addEventListener('click', () => {
+        card.querySelector('[data-action="share"]').addEventListener('click', (e) => {
+          e.stopPropagation();
           exportStandaloneHTML(item);
         });
 
-        card.querySelector('[data-action="delete"]').addEventListener('click', () => {
+        card.querySelector('[data-action="delete"]').addEventListener('click', (e) => {
+          e.stopPropagation();
           openDeleteConfirmModal(item, isSavedBank);
         });
 
@@ -1268,6 +1559,56 @@ Reason: [Optional explanation]</pre>
       }
 
       /* -----------------------------
+         SHARED QUIZ IMPORT (HTML / JSON)
+      ----------------------------- */
+      function parseSharedPayloadFromFileContent(content) {
+        const text = String(content || '').trim();
+        if (!text) return null;
+
+        // Try direct JSON first
+        if (text.startsWith('{') || text.startsWith('[')) {
+          try {
+            const parsed = JSON.parse(text);
+            if (Array.isArray(parsed) && parsed.length) {
+              return { name: 'Imported Quiz', questions: parsed };
+            }
+            if (parsed && Array.isArray(parsed.questions) && parsed.questions.length) {
+              return { name: parsed.name || 'Imported Quiz', questions: parsed.questions };
+            }
+          } catch (e) {}
+        }
+
+        // Try extracting embedded shared-quiz-data JSON script tag
+        const match = text.match(/<script\s+id=["']shared-quiz-data["']\s+type=["']application\/json["']>([\s\S]*?)<\/script>/i);
+        if (match && match[1]) {
+          try {
+            const payload = JSON.parse(match[1].trim());
+            if (payload && Array.isArray(payload.questions) && payload.questions.length) {
+              return { name: payload.name || 'Imported Quiz', questions: payload.questions };
+            }
+          } catch (e) {}
+        }
+
+        return null;
+      }
+
+      function openImportChoiceModal(payload) {
+        state.pendingImport = payload;
+        const summary = document.getElementById('import-choice-summary');
+        if (summary) {
+          summary.textContent = `Imported "${payload.name}" (${payload.questions.length} Qs). Do you want to start this quiz now or save it to Saved Test?`;
+        }
+        const modal = document.getElementById('import-choice-modal');
+        if (modal) modal.classList.add('active');
+      }
+
+      function closeImportChoiceModal() {
+        state.pendingImport = null;
+        const modal = document.getElementById('import-choice-modal');
+        if (modal) modal.classList.remove('active');
+      }
+
+      /* -----------------------------
          EMBEDDED SHARED QUIZ LOADER
       ----------------------------- */
       function loadEmbeddedSharedQuiz() {
@@ -1306,6 +1647,93 @@ Reason: [Optional explanation]</pre>
       }
 
       function wireEvents() {
+        // Home Import Quiz icon -> file picker -> choice popup
+        bind('import-quiz-btn', 'click', () => {
+          const input = document.getElementById('import-quiz-file');
+          if (input) {
+            input.value = '';
+            input.click();
+          }
+        });
+
+        bind('import-quiz-file', 'change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            const payload = parseSharedPayloadFromFileContent(reader.result);
+            if (!payload) {
+              showToast('Could not find valid quiz data in that file.', 'error');
+              return;
+            }
+            openImportChoiceModal(payload);
+          };
+          reader.onerror = () => showToast('Failed to read selected file.', 'error');
+          reader.readAsText(file);
+        });
+
+        bind('import-start-btn', 'click', () => {
+          if (!state.pendingImport) return;
+          const imported = state.pendingImport;
+          closeImportChoiceModal();
+          state.pendingQuestions = imported.questions.slice();
+          state.sessionId = null;
+          document.getElementById('session-name-input').value = imported.name || 'Imported Quiz';
+          document.getElementById('create-quiz-modal').classList.add('active');
+        });
+
+        bind('import-save-btn', 'click', () => {
+          if (!state.pendingImport) return;
+          const imported = state.pendingImport;
+          closeImportChoiceModal();
+          const list = readStore(SAVED_KEY);
+          list.unshift({
+            id: `bank_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+            name: imported.name || 'Imported Quiz',
+            questions: imported.questions.slice(),
+            updatedAt: Date.now()
+          });
+          if (writeStore(SAVED_KEY, list)) {
+            showToast(`Saved "${imported.name}" (${imported.questions.length} Qs) to Saved Test.`, 'success');
+          }
+        });
+
+        bind('import-cancel-btn', 'click', closeImportChoiceModal);
+
+        // Home Edit Shortcut Banner actions
+        bind('save-edit-changes-btn', 'click', () => {
+          if (!state.editingRecord) return;
+          const qs = parseMCQs(document.getElementById('manual-text').value);
+          if (!qs.length) return showToast('No valid MCQs found. Check formatting.', 'error');
+
+          const { id, isSavedBank, name } = state.editingRecord;
+          const key = isSavedBank ? SAVED_KEY : HISTORY_KEY;
+          const list = readStore(key);
+          const idx = list.findIndex((x) => x.id === id);
+          if (idx === -1) {
+            clearEditingState();
+            return showToast('Original test not found.', 'error');
+          }
+          list[idx].questions = qs;
+          list[idx].updatedAt = Date.now();
+          if (writeStore(key, list)) {
+            clearEditingState();
+            showToast(`Updated "${name}" (${qs.length} Qs).`, 'success');
+            if (isSavedBank) {
+              renderSavedTestsList(document.getElementById('saved-search-input').value);
+              showView('view-saved');
+            } else {
+              renderHistoryList(document.getElementById('history-search-input').value);
+              showView('view-history');
+            }
+          }
+        });
+
+        bind('cancel-edit-changes-btn', 'click', () => {
+          clearEditingState();
+          showToast('Edit cancelled.', 'info');
+        });
+
         // Prompt toggle & copy
         bind('toggle-prompt-btn', 'click', () => {
           const box = document.getElementById('prompt-box');
@@ -1493,11 +1921,11 @@ Reason: [Optional explanation]</pre>
             const isCur = idx === state.currentIndex;
             const btn = document.createElement('button');
             btn.type = 'button';
-            btn.className = `w-12 h-12 rounded-xl font-bold text-base border transition ${
+            btn.className = `w-10 h-10 rounded-lg font-bold text-sm border transition ${
               isAns
                 ? 'bg-emerald-600 text-white border-emerald-700'
                 : 'bg-gray-50 text-gray-800 border-gray-300 hover:bg-gray-100'
-            } ${isCur ? 'ring-2 ring-blue-500 ring-inset' : ''}`;
+            } ${isCur ? 'ring-2 ring-blue-500 ring-offset-1' : ''}`;
             btn.textContent = String(idx + 1);
             btn.addEventListener('click', () => {
               state.currentIndex = idx;
@@ -1525,6 +1953,9 @@ Reason: [Optional explanation]</pre>
           const key = isSavedBank ? SAVED_KEY : HISTORY_KEY;
           const updated = readStore(key).filter((x) => x.id !== item.id);
           writeStore(key, updated);
+          if (state.editingRecord && state.editingRecord.id === item.id) {
+            clearEditingState();
+          }
           if (isSavedBank) renderSavedTestsList(document.getElementById('saved-search-input').value);
           else renderHistoryList(document.getElementById('history-search-input').value);
           closeDeleteConfirmModal();
@@ -1550,4 +1981,3 @@ Reason: [Optional explanation]</pre>
   </script>
 </body>
 </html>
-```
